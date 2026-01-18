@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>EXAMEN UD 5</title>
+
+<style>
+html,body{height:100%;margin:0}
+body{
+    font-family:Calibri,Arial,sans-serif;
+    background:white;
+    display:flex;
+    flex-direction:column
+}
+header{
+    display:flex;
+    align-items:center;
+    padding:15px 30px;
+    border-bottom:1px solid #ccc
+}
+header img{height:80px;margin-right:20px}
+header h1{margin:0;font-size:22px}
+.info{
+    display:flex;
+    justify-content:space-between;
+    padding:15px 30px;
+    font-weight:bold
+}
+main{
+    flex:1;
+    padding:30px;
+    max-width:1000px;
+    margin:auto
+}
+.question{font-weight:bold;margin-top:25px}
+.answers label{display:block;margin-left:15px}
+button{
+    padding:15px 30px;
+    font-size:18px;
+    background:black;
+    color:white;
+    border:none;
+    cursor:pointer;
+    margin-top:30px
+}
+#bloqueo{
+    position:fixed;
+    inset:0;
+    background:black;
+    color:white;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    font-size:32px;
+    z-index:999999
+}
+footer{
+    text-align:center;
+    padding:15px;
+    border-top:1px solid #ccc
+}
+</style>
+</head>
+
+<body>
+
+<div id="bloqueo">
+HAS INFRINGIDO LAS NORMAS<br><br>
+EXAMEN ANULADO<br>
+NOTA: 0
+</div>
+
+<header>
+    <img src="logoaltaresolucion.jpg">
+    <h1>PLATAFORMA VIRTUAL DE EVALUACIÓN</h1>
+</header>
+
+<div class="info">
+    <div id="userInfo"></div>
+    <div id="timer">50:00</div>
+</div>
+
+<main>
+
+<div id="start">
+    <p><strong>El examen se realizará en pantalla completa.</strong></p>
+    <p>Cualquier cambio de pestaña, minimización o salida de pantalla completa anula el examen.</p>
+    <button onclick="iniciarExamen()">INICIAR EXAMEN</button>
+</div>
+
+<form id="exam" style="display:none"></form>
+
+</main>
+
+<footer>
+IES Dr. Lluís Simarro |
+<a href="https://www.ieslluissimarro.org" target="_blank">www.ieslluissimarro.org</a>
+</footer>
+
+<script>
+/* ================= DATOS ================= */
+const alumno = localStorage.getItem("ud5_alumno") || "Alumno";
+const email  = localStorage.getItem("ud5_email")  || "";
+document.getElementById("userInfo").innerText = alumno+" | "+email;
+
+let activo=false;
+
+/* ================= SANCIÓN ================= */
+function sancionar(){
+    if(!activo) return;
+    activo=false;
+    document.getElementById("bloqueo").style.display="flex";
+    setTimeout(()=>location.href="UD5INICIO.html",5000);
+}
+
+/* ================= FULLSCREEN ================= */
+function iniciarExamen(){
+    document.documentElement.requestFullscreen().then(()=>{
+        activo=true;
+        document.getElementById("start").style.display="none";
+        document.getElementById("exam").style.display="block";
+        iniciarVigilancia();
+        pintarPreguntas();
+        iniciarTemporizador();
+    }).catch(()=>{
+        alert("Debe permitir pantalla completa para realizar el examen");
+    });
+}
+
+/* ================= VIGILANCIA ================= */
+function iniciarVigilancia(){
+    document.addEventListener("fullscreenchange",()=>{ if(!document.fullscreenElement) sancionar(); });
+    document.addEventListener("visibilitychange",()=>{ if(document.hidden) sancionar(); });
+    window.addEventListener("blur",()=>sancionar());
+
+    ["copy","paste","cut","contextmenu"].forEach(e=>{
+        document.addEventListener(e,ev=>{ ev.preventDefault(); sancionar(); });
+    });
+
+    document.addEventListener("keydown",e=>{
+        if(e.altKey||e.ctrlKey||e.metaKey) sancionar();
+    });
+}
+
+/* ================= TEMPORIZADOR ================= */
+let tiempo=50*60;
+function iniciarTemporizador(){
+    setInterval(()=>{
+        if(!activo) return;
+        tiempo--;
+        let m=Math.floor(tiempo/60);
+        let s=tiempo%60;
+        document.getElementById("timer").innerText =
+            m+":"+String(s).padStart(2,"0");
+        if(tiempo===600) alert("Quedan 10 minutos");
+        if(tiempo<=0) sancionar();
+    },1000);
+}
+
+/* ================= PREGUNTAS ================= */
+const preguntas=[
+["¿Qué es la higienización?",1,[
+"La desinfección sin limpieza previa",
+"El conjunto de limpieza y desinfección",
+"La limpieza exclusiva con agua",
+"La eliminación total de microorganismos"
+]],
+["¿Cuál es el objetivo principal de la limpieza?",3,[
+"Eliminar microorganismos patógenos",
+"Desinfectar superficies",
+"Evitar plagas",
+"Eliminar la suciedad visible e invisible"
+]],
+["¿Qué se consigue con la desinfección?",3,[
+"Eliminar restos orgánicos",
+"Aumentar la vida útil de los utensilios",
+"Eliminar toda la suciedad",
+"Reducir los microorganismos a niveles seguros"
+]],
+["¿Qué método puede utilizarse para desinfectar superficies?",1,[
+"Únicamente agua fría",
+"Métodos físicos y químicos",
+"Solo detergentes",
+"Solo productos químicos"
+]],
+["¿Qué documento recoge las acciones de limpieza y desinfección?",1,[
+"Plan de formación",
+"Plan de limpieza y desinfección",
+"Plan APPCC",
+"Plan de mantenimiento"
+]],
+["¿Qué factor influye en el diseño del plan?",3,[
+"Horario comercial",
+"Decoración",
+"Número de clientes",
+"Tipo de alimentos manipulados"
+]],
+["¿Qué debe especificar un plan de limpieza?",3,[
+"Turnos",
+"Menú",
+"Marcas comerciales",
+"Qué se limpia, quién, cuándo y con qué"
+]],
+["¿Cómo se verifica la eficacia del plan?",3,[
+"Auditorías",
+"Control visual",
+"Encuestas",
+"Controles visuales, microbiológicos y fisicoquímicos"
+]],
+["¿Qué hacer si hay deficiencias?",3,[
+"Esperar",
+"Cambiar producto",
+"Ignorarlas",
+"Aplicar medidas correctivas"
+]],
+["¿Qué debe incluir la higienización?",3,[
+"Solo maquinaria",
+"Superficies visibles",
+"Utensilios",
+"Instalaciones, equipos y utensilios"
+]]
+];
+
+/* ================= PINTAR ================= */
+function pintarPreguntas(){
+    let html="";
+    preguntas.forEach((p,i)=>{
+        html+=`<div class="question">${i+1}. ${p[0]}</div><div class="answers">`;
+        p[2].forEach((r,j)=>{
+            html+=`<label><input type="radio" name="q${i}" value="${j}"> ${r}</label>`;
+        });
+        html+="</div>";
+    });
+    html+=`<button type="button" onclick="finalizar()">FINALIZAR Y ENVIAR</button>`;
+    document.getElementById("exam").innerHTML=html;
+}
+
+/* ================= CORRECCIÓN ================= */
+function finalizar(){
+    let aciertos=0, fallos=0;
+    preguntas.forEach((p,i)=>{
+        const r=document.querySelector(`input[name=q${i}]:checked`);
+        if(r && parseInt(r.value)===p[1]) aciertos++;
+        else fallos++;
+    });
+    const nota=Math.max(0,(aciertos-Math.floor(fallos/2))*(10/preguntas.length));
+    alert(`Aciertos: ${aciertos}\nFallos: ${fallos}\nNota: ${nota.toFixed(2)}`);
+    location.href="UD5INICIO.html";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Examen UD 5</title>
+
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+
+        body {
+            background-color: white;
+            font-family: Calibri, Arial, sans-serif;
+            color: black;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* HEADER */
+        header {
+            border-bottom: 1px solid #ccc;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            padding: 15px 30px;
+        }
+
+        .top-bar img {
+            height: 80px;
+            margin-right: 20px;
+        }
+
+        .top-bar h1 {
+            font-size: 22px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        /* MENÚ */
+        nav {
+            background-color: black;
+            padding: 10px 30px;
+        }
+
+        nav select {
+            padding: 8px;
+            font-size: 16px;
+        }
+
+        /* CONTENIDO */
+        main {
+            flex: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        select, input[type="email"], input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            font-size: 16px;
+        }
+
+        .checkbox {
+            margin-top: 20px;
+        }
+
+        .boton {
+            margin-top: 30px;
+            background-color: black;
+            color: white;
+            padding: 15px 30px;
+            font-size: 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* PIE */
+        footer {
+            text-align: center;
+            padding: 15px;
+            font-size: 14px;
+            border-top: 1px solid #ccc;
+        }
+
+        footer a {
+            color: black;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+
+    <script>
+        function irAPagina(menu) {
+            if (menu.value !== "") {
+                window.location.href = menu.value;
+            }
+        }
+
+        function cargarBloqueos() {
+            const bloqueados = JSON.parse(localStorage.getItem("ud5_bloqueados")) || [];
+            const select = document.getElementById("alumno");
+
+            for (let option of select.options) {
+                if (bloqueados.includes(option.value)) {
+                    option.disabled = true;
+                }
+            }
+        }
+
+        /* 🔴 FUNCIÓN CORREGIDA */
+        function empezarExamen() {
+            const alumno = document.getElementById("alumno").value;
+            const email = document.getElementById("email").value;
+            const acepto = document.getElementById("acepto").checked;
+
+            if (alumno === "") {
+                alert("Debe seleccionar su nombre.");
+                return;
+            }
+
+            if (email === "") {
+                alert("Debe introducir su correo electrónico.");
+                return;
+            }
+
+            if (!acepto) {
+                alert("Debe aceptar las instrucciones de realización del examen.");
+                return;
+            }
+
+            /* Guardar datos del alumno */
+            localStorage.setItem("ud5_alumno", alumno);
+            localStorage.setItem("ud5_email", email);
+
+            /* Bloquear alumno */
+            let bloqueados = JSON.parse(localStorage.getItem("ud5_bloqueados")) || [];
+            if (!bloqueados.includes(alumno)) {
+                bloqueados.push(alumno);
+                localStorage.setItem("ud5_bloqueados", JSON.stringify(bloqueados));
+            }
+
+            /* Redirección CORRECTA */
+            window.location.href = "EXAMEN5.HTML";
+        }
+
+        function desbloquear() {
+            const codigo = document.getElementById("codigo").value;
+
+            if (codigo === "alohomora") {
+                localStorage.removeItem("ud5_bloqueados");
+                alert("Bloqueo eliminado. Los alumnos pueden volver a acceder.");
+                location.reload();
+            } else {
+                alert("Código incorrecto.");
+            }
+        }
+
+        window.onload = cargarBloqueos;
+    </script>
+</head>
+
+<body>
+
+<header>
+    <div class="top-bar">
+        <a href="https://www.ieslluissimarro.org" target="_blank">
+            <img src="logoaltaresolucion.jpg" alt="IES Dr. Lluís Simarro">
+        </a>
+        <h1>PLATAFORMA VIRTUAL DE EVALUACIÓN</h1>
+    </div>
+
+    <nav>
+        <select onchange="irAPagina(this)">
+            <option value="">Ir a...</option>
+            <option value="INICIO.html">Inicio</option>
+            <option value="UD5INICIO.html">Examen UD 5</option>
+            <option value="UD6INICIO.html">Examen UD 6</option>
+            <option value="UD7INICIO.html">Examen UD 7</option>
+        </select>
+    </nav>
+</header>
+
+<main>
+    <h2>
+        EXAMEN UD. 5<br>
+        Buenas prácticas de limpieza, desinfección y mantenimiento de instalaciones, equipos y utensilios
+    </h2>
+
+    <p><strong>Instrucciones:</strong></p>
+    <ul>
+        <li>Debe elegir su nombre en el desplegable.</li>
+        <li>Debe escribir su correo electrónico.</li>
+        <li>Solo dispone de una oportunidad.</li>
+        <li>Tiempo máximo: <strong>50 minutos</strong>.</li>
+        <li>Si cierra la página, el examen se cancelará.</li>
+    </ul>
+
+    <form onsubmit="return false;">
+        <label>Nombre del alumno</label>
+        <select id="alumno">
+            <option value="">-- Seleccione su nombre --</option>
+            <option>Andreu Sancho, DANIELA</option>
+            <option>Carbó Plà, NOE</option>
+            <option>Chorques Alberola, ARNAU</option>
+            <option>De Sousa Silva, TAMARA</option>
+            <option>Figueroa Vélez, FABIÁN</option>
+            <option>Fons Martínez, DIEGO</option>
+            <option>González Juan, GERARD</option>
+            <option>Hernández Cedillo, BREYLIN</option>
+            <option>Horbunova, MARIIA</option>
+            <option>Juan Rubio, ÉRIK</option>
+            <option>Llopis Garrigós, ROSA</option>
+            <option>Mayor Llorens, OMAR</option>
+            <option>Ni, Chenjing NURIA</option>
+            <option>Pérez Espinosa, TOMÁS</option>
+            <option>Pérez Guardado, FRANCO</option>
+            <option>Pryyma, ANA</option>
+            <option>Sancho Galván, DANIELA</option>
+            <option>Sendra Castaño, ALMA</option>
+            <option>Torralba Gimeno, MARISA</option>
+            <option>Vega Fernández, MAITE</option>
+            <option>Vidal Pla, IRIS</option>
+        </select>
+
+        <label>Correo electrónico</label>
+        <input type="email" id="email">
+
+        <div class="checkbox">
+            <input type="checkbox" id="acepto">
+            <label for="acepto">He leído y acepto las instrucciones de realización del examen</label>
+        </div>
+
+        <button type="button" class="boton" onclick="empezarExamen()">
+            EMPEZAR
+        </button>
+    </form>
+
+    <hr>
+
+    <h3>Acceso profesor</h3>
+    <input type="password" id="codigo" placeholder="Código de desbloqueo">
+    <button class="boton" onclick="desbloquear()">Desbloquear</button>
+</main>
+
+<footer>
+    IES Dr. Lluís Simarro |
+    Avda. Corts Valencianes, s/n 46800 Xàtiva (València) |
+    Tel: 962249080 |
+    <a href="https://www.ieslluissimarro.org" target="_blank">
+        www.ieslluissimarro.org
+    </a>
+</footer>
+
+</body>
+</html>
